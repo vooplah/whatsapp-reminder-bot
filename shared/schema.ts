@@ -7,6 +7,8 @@ export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
+  phoneNumber: text("phone_number").unique(),
+  preferredName: text("preferred_name"),
 });
 
 export const reminders = pgTable("reminders", {

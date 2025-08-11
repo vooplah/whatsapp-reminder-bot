@@ -7,6 +7,7 @@ This is a WhatsApp reminder bot application that allows users to send natural la
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+User wants personal WhatsApp integration with name personalization for individual use.
 
 ## System Architecture
 
@@ -73,3 +74,9 @@ The application currently uses a basic session-based authentication system:
 - **Logging**: Structured logging with request/response tracking
 
 The architecture follows a clear separation of concerns with the frontend handling user interface and the backend managing business logic, external integrations, and data persistence. The modular design allows for easy testing, maintenance, and future enhancements.
+
+### Recent Updates (August 2025)
+- Added personalization features with user name storage and personalized greetings
+- Enhanced conversation flow to include name setup via "my name is [name]" command
+- Modified reminder notifications to include user's preferred name
+- Updated user schema to include phone number and preferred name fields

@@ -38,7 +38,12 @@ export class ReminderService {
         return;
       }
 
-      const message = `🔔 Reminder: ${reminder.reminderText}`;
+      // Get user's preferred name
+      const user = await storage.getUserByPhone(reminder.phoneNumber);
+      const userName = user?.preferredName;
+      const greeting = userName ? `${userName}, ` : '';
+      
+      const message = `🔔 ${greeting}Reminder: ${reminder.reminderText}`;
       
       await twilioService.sendWhatsAppMessage(reminder.phoneNumber, message);
       await storage.updateReminderStatus(reminderId, 'sent');

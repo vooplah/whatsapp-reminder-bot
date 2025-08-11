@@ -69,7 +69,7 @@ export class NLPService {
     return reminderKeywords.some(keyword => lowerMessage.includes(keyword));
   }
 
-  formatReminderConfirmation(reminderText: string, scheduledTime: Date): string {
+  formatReminderConfirmation(reminderText: string, scheduledTime: Date, userName?: string): string {
     const dateStr = scheduledTime.toLocaleDateString('en-US', {
       weekday: 'long',
       year: 'numeric',
@@ -83,7 +83,8 @@ export class NLPService {
       hour12: true,
     });
 
-    return `✅ Got it! I'll remind you to "${reminderText}" on ${dateStr} at ${timeStr}`;
+    const greeting = userName ? `Hey ${userName}! ` : '';
+    return `✅ ${greeting}Got it! I'll remind you to "${reminderText}" on ${dateStr} at ${timeStr}`;
   }
 }
 

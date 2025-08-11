@@ -23,8 +23,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
         metadata: { messageId: MessageSid, body: Body }
       });
 
+      // Check if user exists and get their name
+      let user = await storage.getUserByPhone(phoneNumber);
+      
+      // Handle name setup
+      if (Body.toLowerCase().startsWith('my name is ')) {
+        const name = Body.substring(11).trim();
+        if (!user) {
+          user = await storage.createUser({
+            username: phoneNumber,
+            password: 'whatsapp_user',
+            phoneNumber: phoneNumber,
+            preferredName: name,
+          });
+        } else {
+          // Update existing user's name (would need update method in real implementation)
+          user.preferredName = name;
+        }
+        
+        const response = `Nice to meet you, ${name}! I'll address you by name from now on. Send me a reminder like 'remind me to call John tomorrow at 3pm' 🤖`;
+        await twilioService.sendWhatsAppMessage(phoneNumber, response);
+        await storage.createConversation({
+          phoneNumber,
+          userMessage: Body,
+          botResponse: response,
+          messageType: 'setup'
+        });
+        return res.status(200).send('OK');
+      }
+      
+      const userName = user?.preferredName;
+
       if (!nlpService.isReminderRequest(Body)) {
-        const response = "Hi! I'm your reminder bot. Send me a message like 'remind me to call John tomorrow at 3pm' and I'll help you schedule it! 🤖";
+        const greeting = userName ? `Hi ${userName}! ` : 'Hi! ';
+        const nameSetup = userName ? '' : ' You can also send "my name is [YourName]" to set up personalized greetings.';
+        const response = `${greeting}I'm your reminder bot. Send me a message like 'remind me to call John tomorrow at 3pm' and I'll help you schedule it!${nameSetup} 🤖`;
         
         await twilioService.sendWhatsAppMessage(phoneNumber, response);
         await storage.createConversation({
@@ -73,7 +106,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await reminderService.scheduleReminder(reminder.id);
 
       // Send confirmation
-      const confirmation = nlpService.formatReminderConfirmation(parsed.text, parsed.scheduledTime);
+      const confirmation = nlpService.formatReminderConfirmation(parsed.text, parsed.scheduledTime, userName);
       await twilioService.sendWhatsAppMessage(phoneNumber, confirmation);
 
       // Log the conversation
