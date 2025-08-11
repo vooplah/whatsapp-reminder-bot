@@ -106,7 +106,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await reminderService.scheduleReminder(reminder.id);
 
       // Send confirmation
-      const confirmation = nlpService.formatReminderConfirmation(parsed.text, parsed.scheduledTime, userName);
+      const confirmation = nlpService.formatReminderConfirmation(parsed.text, parsed.scheduledTime, userName || undefined);
       await twilioService.sendWhatsAppMessage(phoneNumber, confirmation);
 
       // Log the conversation

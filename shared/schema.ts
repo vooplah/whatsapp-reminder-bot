@@ -43,6 +43,8 @@ export const systemLogs = pgTable("system_logs", {
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
+  phoneNumber: true,
+  preferredName: true,
 });
 
 export const insertReminderSchema = createInsertSchema(reminders).omit({
